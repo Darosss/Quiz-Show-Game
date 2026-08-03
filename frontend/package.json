@@ -10,16 +10,13 @@
   },
   "dependencies": {
     "baseline-browser-mapping": "^2.11.11",
-    "bufferutil": "^4.0.8",
     "caniuse-lite": "^1.0.30001806",
     "next": "14.1.0",
     "react": "^18",
     "react-dom": "^18",
     "react-toastify": "^10.0.4",
     "react-tooltip": "^5.26.0",
-    "socket.io-client": "^4.7.5",
-    "utf-8-validate": "^5.0.10",
-    "ws": "^8.16.0"
+    "socket.io-client": "^4.7.5"
   },
   "devDependencies": {
     "@types/node": "^20",
