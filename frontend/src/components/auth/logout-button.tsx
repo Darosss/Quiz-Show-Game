@@ -1,3 +1,5 @@
+"use client";
+
 import { fetchBackendApi } from "@/api/fetch";
 import { Button } from "@/components/common";
 import { useRouter } from "next/navigation";
