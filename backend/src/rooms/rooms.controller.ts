@@ -10,13 +10,13 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { RoomsService } from './rooms.service';
+import { RoomFilter, RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { OnlyIDParamDTO, compareTwoIds } from 'src/mongo';
 import { RolesAdminSuperAdminGuard } from 'src/auth';
 import { UsersService } from 'src/users';
-import { ControllerResponseReturn } from 'src/types';
+import { AuthRequest, ControllerResponseReturn } from 'src/types';
 import { randomUUID } from 'crypto';
 import { ManageUserInRoom } from './enums';
 import { EventsGateway } from 'src/events/events.gateway';
@@ -25,7 +25,6 @@ import {
   User,
   ManagePlayerReadiness,
   ManagePlayersInRoom,
-  GameOptions,
   RoomOptions,
 } from 'src/shared';
 import { GamesSessionsService } from 'src/games/games-sessions.service';
@@ -42,13 +41,14 @@ export class RoomsController {
   @Post('create-room')
   async create(
     @Body() { name }: Pick<CreateRoomDto, 'name'>,
-    @Request() req,
+    @Request() req: AuthRequest,
   ): Promise<ControllerResponseReturn<Room>> {
     const user = await this.usersService.findOne({ _id: req.user.sub });
 
     try {
+      const filter: RoomFilter = { 'owner._id': user._id };
       return {
-        data: await this.roomsService.findOne({ owner: user._id }),
+        data: await this.roomsService.findOne(filter),
         message: 'You already have a created room',
       };
     } catch (err) {
@@ -64,12 +64,13 @@ export class RoomsController {
 
         return { data: createdRoom, message: 'Room successfully created' };
       }
+      throw err;
     }
   }
 
   @Get('current-room')
   async getCurrentRoom(
-    @Request() req,
+    @Request() req: AuthRequest,
   ): Promise<ControllerResponseReturn<User['currentRoom']>> {
     const user = await this.usersService.findOne({ _id: req.user.sub }, {});
 
@@ -77,7 +78,7 @@ export class RoomsController {
   }
   @Post('join-room/:code')
   async joinRoomByCode(
-    @Request() req,
+    @Request() req: AuthRequest,
     @Param() { code }: { code: Room['code'] },
   ): Promise<ControllerResponseReturn<Room>> {
     const user = await this.usersService.findOne({ _id: req.user.sub });
@@ -108,7 +109,7 @@ export class RoomsController {
 
   @Post('leave-current-room')
   async leaveCurrentRoom(
-    @Request() req,
+    @Request() req: AuthRequest,
   ): Promise<ControllerResponseReturn<boolean>> {
     const user = await this.usersService.findOne({ _id: req.user.sub });
 
@@ -123,12 +124,15 @@ export class RoomsController {
       compareTwoIds(foundRoom.owner._id, user._id) &&
       foundRoom.players.length > 1
     ) {
-      await this.roomsService.changeRoomsOwner(
-        foundRoom._id,
-        foundRoom.players.find(
-          (player) => !compareTwoIds(player._id, foundRoom.owner._id),
-        )[1].data,
+      const nextOwner = foundRoom.players.find(
+        (player) => !compareTwoIds(player._id, foundRoom.owner._id),
       );
+      if (!nextOwner) {
+        throw new BadRequestException(
+          'Cannot find a player to transfer room ownership to',
+        );
+      }
+      await this.roomsService.changeRoomsOwner(foundRoom._id, nextOwner);
     }
     if (foundRoom.players.length <= 1) {
       await this.roomsService.remove(foundRoom._id);
@@ -152,7 +156,7 @@ export class RoomsController {
 
   @Post('set-ready/:action')
   async setReady(
-    @Request() req,
+    @Request() req: AuthRequest,
     @Param() { action }: { action: ManagePlayerReadiness },
   ): Promise<ControllerResponseReturn<string>> {
     const user = await this.usersService.findOne({ _id: req.user.sub });
@@ -179,7 +183,9 @@ export class RoomsController {
   }
 
   @Post('start-a-game')
-  async startGame(@Request() req): Promise<ControllerResponseReturn<boolean>> {
+  async startGame(
+    @Request() req: AuthRequest,
+  ): Promise<ControllerResponseReturn<boolean>> {
     const user = await this.usersService.findOne({ _id: req.user.sub });
 
     if (!user.currentRoom)
@@ -230,12 +236,15 @@ export class RoomsController {
 
   @Patch(':id/update-options')
   async updateOptions(
-    @Request() req,
+    @Request() req: AuthRequest,
     @Param() { id }: OnlyIDParamDTO,
     @Body() options: RoomOptions,
   ): Promise<ControllerResponseReturn<Room>> {
     const user = await this.usersService.findOne({ _id: req.user.sub });
-    if (!compareTwoIds(user.currentRoom.owner._id, user._id))
+    if (
+      !user.currentRoom ||
+      !compareTwoIds(user.currentRoom.owner._id, user._id)
+    )
       throw new BadRequestException('You are not a owner of this room');
 
     return {

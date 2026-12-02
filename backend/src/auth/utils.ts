@@ -3,6 +3,15 @@ import { Response } from 'express';
 export const ACCESS_TOKEN_NAME = 'access_token_qs';
 export const REFRESH_TOKEN_NAME = 'refresh_token_qs';
 
+export const parseMs = (value: string, variableName: string): number => {
+  const result = Number(value);
+  if (value.trim() === '' || !Number.isFinite(result)) {
+    throw new Error(`${variableName} must be a number of milliseconds`);
+  }
+
+  return result;
+};
+
 export const setAccessTokenCookieData = (res: Response, newToken: string) => {
   res.cookie(ACCESS_TOKEN_NAME, newToken, {
     httpOnly: true,

@@ -1,6 +1,7 @@
 import styles from "./sidebar.module.scss";
 import { MenuLinks } from "../menu-links";
 import { Button } from "@/components/common";
+import type { JSX } from "react";
 
 const Sidebar = ({
   isOpen,

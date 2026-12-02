@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -41,6 +42,7 @@ export class QuestionsController {
     const category = await this.categoryService.findOne({ _id: categoryId });
     if (!category)
       throw new NotFoundException('Provided category does not exist');
+    if (!answers) throw new BadRequestException('Answers are required');
     const answersForService: Pick<QuestionAnswerType, 'isCorrect' | 'name'>[] =
       answers.map((val) => {
         const namesMap: QuestionAnswerType['name'] = new Map(val.name);
@@ -76,6 +78,7 @@ export class QuestionsController {
     const category = categoryId
       ? await this.categoryService.findOne({ _id: categoryId })
       : undefined;
+    if (!answers) throw new BadRequestException('Answers are required');
     const answersForService: Pick<QuestionAnswerType, 'isCorrect' | 'name'>[] =
       answers.map((val) => {
         const namesMap: QuestionAnswerType['name'] = new Map(val.name);

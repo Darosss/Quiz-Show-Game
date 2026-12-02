@@ -56,7 +56,7 @@ export class AuthService {
     try {
       const decodedToken = this.jwtService.verify(token);
       return !!decodedToken;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -67,7 +67,7 @@ export class AuthService {
         token,
       ) as UserTokenInfo | null;
       return decodedToken;
-    } catch (error) {
+    } catch {
       return null;
     }
   }

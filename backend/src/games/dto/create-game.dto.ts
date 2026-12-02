@@ -6,7 +6,7 @@ export class CreateGameDto {
   room: Room;
 
   @IsOptional()
-  currentTimer?: CurrentTimerGame;
+  currentTimer?: CurrentTimerGame | null;
 
   @IsOptional()
   playersData?: Game['playersData'];

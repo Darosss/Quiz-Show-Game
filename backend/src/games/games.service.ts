@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model, ProjectionType } from 'mongoose';
+import { QueryFilter, Model, ProjectionType } from 'mongoose';
 import { Game } from './schemas/game.schema';
 import { CreateGameDto } from './dto/create-game.dto';
 import { UpdateGameDto } from './dto/update-game.dto';
 
-type FilterQueryGameType = FilterQuery<Game>;
+export type GameFilter = QueryFilter<Game>;
 type ProjectonType = ProjectionType<Game>;
 
 @Injectable()
@@ -24,11 +24,11 @@ export class GamesService {
     return this.gameModel.find().exec();
   }
 
-  findById(id: string, projection?: ProjectonType): Promise<Game> {
-    return this.gameModel.findById(id, projection, {});
+  findById(id: string, projection?: ProjectonType): Promise<Game | null> {
+    return this.gameModel.findById(id, projection, {}).exec();
   }
 
-  async findOne(filter: FilterQueryGameType): Promise<Game> {
+  async findOne(filter: GameFilter): Promise<Game> {
     const foundGame = await this.gameModel
       .findOne(filter, {}, { populate: { path: 'room' } })
       .exec();
@@ -41,9 +41,15 @@ export class GamesService {
   }
 
   async update(id: string, updateData: UpdateGameDto): Promise<Game> {
-    return this.gameModel
-      .findByIdAndUpdate(id, updateData, { new: true })
+    const updatedGame = await this.gameModel
+      .findByIdAndUpdate<Game>(id, updateData, { new: true })
       .exec();
+    if (!updatedGame) {
+      throw new NotFoundException({
+        message: `Game not found`,
+      });
+    }
+    return updatedGame;
   }
 
   remove(id: string) {
@@ -57,21 +63,21 @@ export class GamesService {
   ): Promise<Game | void> {
     const foundGame = await this.findById(id);
     //TODO: improve
-    if (!foundGame.canAnswer) {
+    if (!foundGame || !foundGame.canAnswer) {
       return;
     }
     //TODO: improve
-    if (foundGame.playersData.get(playerId).currentAnswer) {
+    if (foundGame.playersData.get(playerId)?.currentAnswer) {
       return;
     }
 
-    return await this.gameModel
+    const updatedGame = await this.gameModel
       .findByIdAndUpdate(
         id,
         {
           $set: {
             [`playersData.${playerId}`]: {
-              score: foundGame.playersData.get(playerId).score || 0,
+              score: foundGame.playersData.get(playerId)?.score || 0,
               currentAnswer: answerId,
             },
           },
@@ -79,5 +85,11 @@ export class GamesService {
         { new: true },
       )
       .exec();
+
+    if (!updatedGame) {
+      return;
+    }
+
+    return updatedGame;
   }
 }
