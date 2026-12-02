@@ -2,11 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCategoryServiceDto } from './dto/create-category.dto';
 import { UpdateCategoryServiceDto } from './dto/update-category.dto';
 import { Category } from 'src/shared';
-import { FilterQuery, Model, ProjectionType } from 'mongoose';
+import { QueryFilter, Model, ProjectionType } from 'mongoose';
 import { Category as CategorySchema } from './schemas/category.schema';
 import { InjectModel } from '@nestjs/mongoose';
 
-type FilterQuestionType = FilterQuery<Category>;
+type FilterQuestionType = QueryFilter<Category>;
 type ProjectonType = ProjectionType<Category>;
 
 @Injectable()
@@ -23,7 +23,7 @@ export class CategoriesService {
   }
 
   findAll(): Promise<Category[]> {
-    return this.categoryModel.find().exec();
+    return this.categoryModel.find().lean().exec();
   }
 
   async findOne(
@@ -32,6 +32,7 @@ export class CategoriesService {
   ): Promise<Category> {
     const foundQuestion = await this.categoryModel
       .findOne(filter, projection)
+      .lean()
       .exec();
 
     if (!foundQuestion)
@@ -42,14 +43,33 @@ export class CategoriesService {
     return foundQuestion;
   }
 
-  update(id: string, updateCategoryDto: UpdateCategoryServiceDto) {
-    return this.categoryModel
+  async update(
+    id: string,
+    updateCategoryDto: UpdateCategoryServiceDto,
+  ): Promise<Category> {
+    const updatedCategory = await this.categoryModel
       .findByIdAndUpdate(id, updateCategoryDto, { new: true })
       .exec();
+
+    if (!updatedCategory)
+      throw new NotFoundException({
+        message: `Category not found`,
+      });
+
+    return updatedCategory;
   }
 
-  remove(id: string) {
-    return this.categoryModel.findByIdAndDelete(id);
+  async remove(id: string): Promise<Category> {
+    const removedCategory = await this.categoryModel
+      .findByIdAndDelete(id)
+      .exec();
+
+    if (!removedCategory)
+      throw new NotFoundException({
+        message: `Category not found`,
+      });
+
+    return removedCategory;
   }
 
   async getRandomCategory(): Promise<Category | void> {

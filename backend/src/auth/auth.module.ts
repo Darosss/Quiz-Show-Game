@@ -8,7 +8,7 @@ import { RolesGuard } from './roles.guard';
 import { RefreshTokenService } from './refresh-token-service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import ms from 'ms';
+import { parseMs } from './utils';
 
 @Module({
   imports: [
@@ -17,12 +17,20 @@ import ms from 'ms';
       global: true,
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => ({
-        secret: configService.get('JWT_SECRET'),
-        signOptions: {
-          expiresIn: ms(process.env.ACCESS_TOKEN_EXPIRATION_MS),
-        },
-      }),
+      useFactory: async (configService: ConfigService) => {
+        const expiration = configService.get<string>(
+          'ACCESS_TOKEN_EXPIRATION_MS',
+        );
+        const expiresIn = parseMs(
+          expiration ?? '',
+          'ACCESS_TOKEN_EXPIRATION_MS',
+        );
+
+        return {
+          secret: configService.get('JWT_SECRET'),
+          signOptions: { expiresIn },
+        };
+      },
     }),
   ],
   controllers: [AuthController],

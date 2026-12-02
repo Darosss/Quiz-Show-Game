@@ -8,7 +8,7 @@ export class UpdateRoomDto extends PartialType(CreateRoomDto) {
   canStart?: boolean;
 
   @IsOptional()
-  game?: Game;
+  game?: Game | null;
 
   @IsOptional()
   playersReadiness?: string[];

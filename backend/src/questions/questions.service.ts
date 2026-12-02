@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model, ProjectionType } from 'mongoose';
+import { QueryFilter, Model, ProjectionType } from 'mongoose';
 import { Question, QuestionAnswerType } from 'src/shared';
 import { CreateQuestionDtoService } from './dto/create-question.dto';
 import { UpdateQuestionServiceDto } from './dto/update-question.dto';
 import { Question as QuestionSchema } from './schemas/question.schema';
 
-type FilterQuestionType = FilterQuery<Question>;
+type FilterQuestionType = QueryFilter<Question>;
 type ProjectonType = ProjectionType<Question>;
 
 const populate = { path: 'category' };
@@ -36,7 +36,7 @@ export class QuestionsService {
   }
 
   findAll(filter?: FilterQuestionType): Promise<Question[]> {
-    return this.questionModel.find(filter, {}, { populate }).exec();
+    return this.questionModel.find(filter, {}, { populate }).lean().exec();
   }
 
   async findOne(
@@ -45,6 +45,7 @@ export class QuestionsService {
   ): Promise<Question> {
     const foundQuestion = await this.questionModel
       .findOne(filter, projection)
+      .lean()
       .exec();
 
     if (!foundQuestion)
@@ -55,8 +56,18 @@ export class QuestionsService {
     return foundQuestion;
   }
 
-  findById(id: string, projection?: ProjectonType): Promise<Question> {
-    return this.questionModel.findById(id, projection);
+  async findById(id: string, projection?: ProjectonType): Promise<Question> {
+    const foundQuestion = await this.questionModel
+      .findById(id, projection)
+      .lean()
+      .exec();
+
+    if (!foundQuestion)
+      throw new NotFoundException({
+        message: `Question not found`,
+      });
+
+    return foundQuestion;
   }
 
   async update(
@@ -73,16 +84,24 @@ export class QuestionsService {
         }))
       : undefined;
 
-    return this.questionModel
+    const updatedQuestion = await this.questionModel
       .findByIdAndUpdate(
         id,
         {
           ...rest,
-          ...(answersWithIDs.length > 0 && { answers: answersWithIDs }),
+          ...(answersWithIDs &&
+            answersWithIDs.length > 0 && { answers: answersWithIDs }),
         },
         { new: true },
       )
       .exec();
+
+    if (!updatedQuestion)
+      throw new NotFoundException({
+        message: `Question not found`,
+      });
+
+    return updatedQuestion;
   }
 
   remove(id: string) {
@@ -92,14 +111,16 @@ export class QuestionsService {
   async getRandomQuestionByCategoryId(
     categoryId: string,
   ): Promise<Question | undefined> {
-    const filter = { category: { _id: categoryId } };
+    const filter: QueryFilter<Question> = { 'category._id': categoryId };
     const count = await this.questionModel.countDocuments(filter);
     const randomSkip = Math.floor(Math.random() * count);
 
     const randomQuestion = await this.questionModel
       .findOne(filter)
-      .skip(randomSkip);
+      .skip(randomSkip)
+      .lean()
+      .exec();
 
-    return randomQuestion;
+    return randomQuestion ?? undefined;
   }
 }

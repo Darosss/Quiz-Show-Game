@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { FilterQuery, Model, ProjectionType } from 'mongoose';
+import { QueryFilter, Model, ProjectionType } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { hashString } from 'src/auth/auth.helpers';
 import { Room, User } from 'src/shared';
 import { User as UserSchema } from './schemas/user.schema';
 
-type FilterQueryUserType = FilterQuery<User>;
+type QueryFilterUserType = QueryFilter<User>;
 type ProjectionUserType = ProjectionType<User>;
 @Injectable()
 export class UsersService {
@@ -25,14 +25,14 @@ export class UsersService {
   }
 
   findAll(
-    filter?: FilterQueryUserType,
+    filter?: QueryFilterUserType,
     projection: ProjectionUserType = { password: false },
   ) {
     return this.userModel.find(filter, projection).exec();
   }
 
   async findOne(
-    filter: FilterQueryUserType,
+    filter: QueryFilterUserType,
     projection: ProjectionUserType = { password: false },
   ): Promise<User> {
     const foundUser = await this.userModel
@@ -46,6 +46,7 @@ export class UsersService {
           ],
         },
       })
+      .lean()
       .exec();
     if (!foundUser)
       throw new NotFoundException({
@@ -55,16 +56,22 @@ export class UsersService {
     return foundUser;
   }
 
-  update(
-    filter: FilterQueryUserType,
+  async update(
+    filter: QueryFilterUserType,
     updateUserDto: UpdateUserDto,
   ): Promise<User> {
-    return this.userModel.findOneAndUpdate(filter, updateUserDto, {
-      new: true,
-    });
+    const updatedUser = await this.userModel
+      .findOneAndUpdate(filter, updateUserDto, { new: true })
+      .exec();
+    if (!updatedUser)
+      throw new NotFoundException({
+        message: `User not found`,
+      });
+
+    return updatedUser;
   }
 
-  remove(filter: FilterQueryUserType) {
+  remove(filter: QueryFilterUserType) {
     return this.userModel.findByIdAndDelete(filter);
   }
 
