@@ -9,6 +9,10 @@ const nextConfig = {
     // allow turbopack to resolve outside dir, like shared etc?
     root: path.resolve(__dirname, ".."),
   },
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;
