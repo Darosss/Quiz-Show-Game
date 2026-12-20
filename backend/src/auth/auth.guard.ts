@@ -15,7 +15,10 @@ const UNAUTHORIZED_ERROR_MESSAGE = 'You need to log in to perform this action';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private jwtService: JwtService, private reflector: Reflector) {}
+  constructor(
+    private jwtService: JwtService,
+    private reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -49,8 +52,7 @@ export class AuthGuard implements CanActivate {
   }
 
   private getAccessToken(request: Request): string | undefined {
-    const token =
-      request.cookies[ACCESS_TOKEN_NAME] || (request as any).accessToken;
+    const token = request.cookies[ACCESS_TOKEN_NAME] || request.accessToken;
     return token;
   }
 }

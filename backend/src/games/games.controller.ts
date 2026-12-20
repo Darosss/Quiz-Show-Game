@@ -1,18 +1,7 @@
-import {
-  Controller,
-  Get,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Request,
-} from '@nestjs/common';
-import { GamesService } from './games.service';
-import { UpdateGameDto } from './dto/update-game.dto';
-import { OnlyIDParamDTO } from 'src/mongo';
-import { RolesAdminSuperAdminGuard } from 'src/auth';
+import { Controller, Get, Request } from '@nestjs/common';
+import { GameFilter, GamesService } from './games.service';
 import { UsersService } from 'src/users';
-import { ControllerResponseReturn } from 'src/types';
+import { AuthRequest, ControllerResponseReturn } from 'src/types';
 import { Game } from 'src/shared';
 
 @Controller('games')
@@ -29,14 +18,19 @@ export class GamesController {
   // }
   @Get('current-game-session')
   async getCurrentGameSession(
-    @Request() req,
+    @Request()
+    req: AuthRequest,
   ): Promise<ControllerResponseReturn<Game | null>> {
     const user = await this.usersService.findOne({ _id: req.user.sub });
 
     try {
-      const game = await this.gamesService.findOne({
-        room: { _id: user.currentRoom._id },
-      });
+      const roomId = user.currentRoom?._id;
+      if (!roomId) {
+        return { data: null, message: 'Game session not found' };
+      }
+
+      const filter: GameFilter = { 'room._id': roomId };
+      const game = await this.gamesService.findOne(filter);
 
       return {
         data: game,

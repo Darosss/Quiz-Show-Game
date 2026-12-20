@@ -5,5 +5,5 @@ import { Room } from 'src/shared';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsOptional()
-  currentRoom?: Room;
+  currentRoom?: Room | null;
 }

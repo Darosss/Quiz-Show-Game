@@ -3,7 +3,7 @@ import { Types } from 'mongoose';
 
 const ID_VALIDATION_ERROR_MESSAGE = `A provided ID isn't correct`;
 
-export const SafeMongoIdTransform = ({ value }) => {
+export const SafeMongoIdTransform = ({ value }: { value: string }) => {
   try {
     if (
       Types.ObjectId.isValid(value) &&
@@ -13,7 +13,7 @@ export const SafeMongoIdTransform = ({ value }) => {
     }
 
     throw new BadRequestException(ID_VALIDATION_ERROR_MESSAGE);
-  } catch (error) {
+  } catch {
     throw new BadRequestException(ID_VALIDATION_ERROR_MESSAGE);
   }
 };

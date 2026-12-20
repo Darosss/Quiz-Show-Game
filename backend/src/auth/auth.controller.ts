@@ -15,7 +15,7 @@ import { AuthService, SignInReturnType } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { Public } from './decorators';
 import { RegisterDto } from './dto/register.dto';
-import { ControllerResponseReturn } from 'src/types';
+import { ControllerResponseReturn, AuthRequest } from 'src/types';
 import { User } from 'src/users';
 import { UserTokenInfo } from 'src/shared';
 import { Response, Request as ExpressRequest } from 'express';
@@ -76,7 +76,7 @@ export class AuthController {
 
   @Get('profile')
   async getProfile(
-    @Request() req,
+    @Request() req: AuthRequest,
   ): Promise<ControllerResponseReturn<UserTokenInfo>> {
     return { data: req.user };
   }
@@ -90,10 +90,13 @@ export class AuthController {
       return { authenticated: false };
     }
 
-    const onlyToken = token.split(' ').at(1);
-    const isValidToken = await this.authService.verifyToken(onlyToken);
+    const [, tokenOnly] = token.split(' ');
+    if (!tokenOnly) {
+      return { authenticated: false };
+    }
+    const isValidToken = await this.authService.verifyToken(tokenOnly);
     if (isValidToken) {
-      const user = await this.authService.extractUserInfoFromToken(onlyToken);
+      const user = await this.authService.extractUserInfoFromToken(tokenOnly);
       return { authenticated: true, tokenInfo: user };
     } else {
       return { authenticated: false };
@@ -118,7 +121,7 @@ export class AuthController {
       setAccessTokenCookieData(res, newAccessToken);
 
       return { message: 'Refreshed access token' };
-    } catch (err) {
+    } catch {
       throw new UnauthorizedException('Invalid refresh token');
     }
   }

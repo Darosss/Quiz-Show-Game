@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
+import { TokenExpiredError } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import {
   ACCESS_TOKEN_NAME,
@@ -21,11 +22,12 @@ export class RefreshTokenMiddleware implements NestMiddleware {
     if (!accessToken && refreshToken) {
       try {
         const payload = await this.authService.decodeRefreshToken(refreshToken);
+        if (!payload) throw new UnauthorizedException('Invalid refresh token');
         const newToken = await this.authService.refreshToken(payload);
 
         setAccessTokenCookieData(res, newToken);
 
-        (req as any).accessToken = newToken;
+        req.accessToken = newToken;
         return next();
       } catch {
         throw new UnauthorizedException('Invalid refresh token');
@@ -37,7 +39,7 @@ export class RefreshTokenMiddleware implements NestMiddleware {
         this.authService.verifyToken(accessToken);
         return next();
       } catch (err) {
-        if (err.name === 'TokenExpiredError' && refreshToken) {
+        if (err instanceof TokenExpiredError && refreshToken) {
           try {
             const newToken = await this.authService.refreshToken(refreshToken);
             res.cookie(ACCESS_TOKEN_NAME, newToken, {
@@ -46,7 +48,7 @@ export class RefreshTokenMiddleware implements NestMiddleware {
               secure: process.env.NODE_ENV === 'production',
             });
 
-            (req as any).accessToken = newToken;
+            req.accessToken = newToken;
             return next();
           } catch {
             throw new UnauthorizedException('Invalid refresh token');

@@ -1,4 +1,4 @@
-@import "@/styles/mixins";
+@use "@/styles/mixins" as *;
 
 :root {
   // TODO: add colors for light? (now they are the same like dark)
@@ -29,17 +29,15 @@
   --content-height: calc(
     100dvh - var(--navbar-height) - 3dvh - var(--user-details-padding)
   );
-  --font-mono: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Segoe UI Mono",
+  --font-mono:
+    ui-monospace, Menlo, Monaco, "Cascadia Mono", "Segoe UI Mono",
     "Roboto Mono", "Oxygen Mono", "Ubuntu Monospace", "Source Code Pro",
     "Fira Mono", "Droid Sans Mono", "Courier New", monospace;
 
   --foreground-rgb: 0, 0, 0;
 
-  --primary-glow: radial-gradient(
-      ellipse at top,
-      var(--primary-first-gradient),
-      transparent
-    ),
+  --primary-glow:
+    radial-gradient(ellipse at top, var(--primary-first-gradient), transparent),
     radial-gradient(
       ellipse at bottom,
       var(--primary-second-gradient),
@@ -76,7 +74,8 @@
     --primary-first-gradient: #083344;
     --primary-second-gradient: #082f49;
 
-    --primary-glow: radial-gradient(
+    --primary-glow:
+      radial-gradient(
         ellipse at top,
         var(--primary-first-gradient),
         transparent
@@ -118,7 +117,6 @@ body {
 body > div {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
 }
 a {
   color: inherit;
