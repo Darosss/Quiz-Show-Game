@@ -1,26 +1,62 @@
+@use "@/styles/mixins" as *;
+
 .categoriesListWrapper {
-  width: 50%;
-  overflow-x: hidden;
-  max-height: 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+
   .categoriesListData {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border-color);
+
+    & > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      min-height: 44px;
+    }
+
+    @include respond(small) {
+      align-items: stretch;
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
   }
 }
 
 .categoryFormWrapper {
+  width: 100%;
+  min-width: 0;
+
   & > div {
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
 
   .answersWrapper {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
+    align-items: stretch;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
     max-height: 40dvh;
-    overflow-x: hidden;
+    overflow-x: auto;
+    overflow-y: auto;
   }
 }
