@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Outfit } from "next/font/google";
 import styles from "./layout.module.scss";
 import "@/styles/globals.scss";
 import "react-toastify/dist/ReactToastify.css";
 import "react-tooltip/dist/react-tooltip.css";
 import { LayoutContent } from "./layout-content";
 
-const inter = Inter({ subsets: ["latin"] });
+const outfit = Outfit({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-outfit",
+});
 
 export const metadata: Metadata = {
   title: "Quiz Show",
@@ -19,9 +23,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <div className={styles.contentBackground}></div>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${outfit.className} ${outfit.variable}`}>
+        <div className={styles.contentBackground} aria-hidden="true"></div>
         <main className={styles.mainWrapper}>
           <LayoutContent>{children}</LayoutContent>
         </main>
