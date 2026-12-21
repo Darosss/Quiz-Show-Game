@@ -17,6 +17,23 @@ export const metadata: Metadata = {
   description: "Quiz Show",
 };
 
+const themeInitScript = `
+(() => {
+  try {
+    const key = "quiz-show-theme";
+    const stored = window.localStorage.getItem(key);
+    const theme =
+      stored === "light" || stored === "dark"
+        ? stored
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  } catch (_) {
+    // no-op: fall back to CSS defaults / system preference
+  }
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -24,6 +41,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={`${outfit.className} ${outfit.variable}`}>
         <div className={styles.contentBackground} aria-hidden="true"></div>
         <main className={styles.mainWrapper}>

@@ -2,41 +2,80 @@
 
 .wrapper {
   width: 100%;
-  height: var(--navbar-height);
+  min-height: var(--navbar-height);
   position: sticky;
   top: 0;
   background-image: var(--primary-glow);
+  z-index: 20;
+}
 
-  .hamburgerMenu {
-    display: inline-flex;
+.inner {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--navbar-height);
+  padding: 0.5rem clamp(0.5rem, 2vw, 1.25rem);
+  font-size: 3vmin;
+
+  ul {
+    display: flex;
+    justify-content: space-around;
     align-items: center;
-    visibility: hidden;
-    border: 0;
-
+    width: 100%;
+    list-style: none;
+    visibility: visible;
     @include respond(small) {
-      visibility: visible;
-    }
-
-    &:hover {
-      filter: hue-rotate(180deg);
+      visibility: hidden;
+      width: 0;
+      overflow: hidden;
     }
   }
-  & > div {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    font-size: 3vmin;
+}
 
-    ul {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      width: 100%;
-      list-style: none;
-      visibility: visible;
-      @include respond(small) {
-        visibility: hidden;
-      }
-    }
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.hamburgerMenu {
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  background: rgba(var(--bg-surface-rgb), 0.72);
+  box-shadow: var(--shadow-sm);
+
+  @include respond(small) {
+    display: inline-flex !important;
+    visibility: visible;
+  }
+
+  &:hover {
+    filter: none;
+    background: rgba(var(--bg-elevated-rgb), 0.95);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
   }
 }
