@@ -5,8 +5,12 @@
   min-height: var(--navbar-height);
   position: sticky;
   top: 0;
-  background-image: var(--primary-glow);
   z-index: 20;
+  background-color: rgba(var(--bg-surface-rgb), 0.92);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .inner {
@@ -17,7 +21,7 @@
   gap: 0.75rem;
   min-height: var(--navbar-height);
   padding: 0.5rem clamp(0.5rem, 2vw, 1.25rem);
-  font-size: 3vmin;
+  font-size: var(--font-size-base);
 
   ul {
     display: flex;
@@ -42,7 +46,8 @@
   flex-shrink: 0;
 }
 
-.hamburgerMenu {
+/* Scoped so the shared Button surface styles cannot override this control. */
+.inner .actions button.hamburgerMenu {
   display: none !important;
   align-items: center;
   justify-content: center;
@@ -54,7 +59,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
-  background: rgba(var(--bg-surface-rgb), 0.72);
+  background: rgba(var(--bg-elevated-rgb), 0.9);
   box-shadow: var(--shadow-sm);
 
   @include respond(small) {
@@ -63,8 +68,7 @@
   }
 
   &:hover {
-    filter: none;
-    background: rgba(var(--bg-elevated-rgb), 0.95);
+    background: rgba(var(--bg-elevated-rgb), 1);
     border-color: var(--border-strong);
     box-shadow: var(--shadow-md);
   }

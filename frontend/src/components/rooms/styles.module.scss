@@ -1,29 +1,92 @@
+@use "@/styles/mixins" as *;
+
 .baseRoomActionsWrapper {
   display: flex;
+  flex-wrap: wrap;
   width: 100%;
   min-height: 100%;
-  justify-content: space-around;
-  align-items: center;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--space-4);
+
+  @include respond(small) {
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 .joinRoomWrapper,
 .createRoomWrapper {
   display: flex;
+  flex: 1 1 18rem;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-5);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+
+  h2 {
+    font-size: var(--font-size-md);
+    text-align: left;
+  }
 
   form {
-    div > label,
-    div > input {
-      padding: 0.5rem;
-    }
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
 
-    & > * {
-      padding: 0.5rem;
-    }
-    button {
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
       width: 100%;
     }
+
+    label {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-none);
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+      &:hover {
+        border-color: var(--border-strong);
+      }
+
+      &:focus {
+        border-color: var(--focus-ring);
+      }
+
+      &:focus-visible {
+        box-shadow:
+          0 0 0 2px rgba(var(--color-accent-cyan-rgb), 0.25),
+          inset 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+    }
+
+    button[type="submit"] {
+      width: 100%;
+    }
+  }
+
+  @include respond(small) {
+    padding: var(--space-4);
   }
 }

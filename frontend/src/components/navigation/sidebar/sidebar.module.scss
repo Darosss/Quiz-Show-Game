@@ -10,21 +10,47 @@
   top: 0;
   left: 0;
   z-index: 100;
-  font-size: 5dvw;
+  font-size: var(--font-size-base);
   visibility: hidden;
-  background-color: rgb(var(--primary-second-rgb));
-  background-image: var(--primary-glow);
+  background-color: rgba(var(--bg-surface-rgb), 0.96);
+  border-right: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   @include respond(small) {
     visibility: visible;
   }
 
+  /* Scoped so the shared Button variant cannot override the surface control. */
   button.closeButton {
     position: absolute;
-    top: 0;
-    right: 0;
-    border: 0;
+    top: var(--space-2);
+    right: var(--space-2);
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    background-color: rgba(var(--bg-elevated-rgb), 0.9);
+    box-shadow: var(--shadow-sm);
+
     &:hover {
-      filter: hue-rotate(25deg);
+      background-color: rgba(var(--bg-elevated-rgb), 1);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    svg {
+      width: 24px;
+      height: 24px;
     }
   }
 
@@ -36,7 +62,7 @@
     width: 80%;
     li {
       width: 100%;
-      margin-top: 1rem;
+      margin-top: var(--space-2);
     }
   }
 }
