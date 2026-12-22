@@ -35,8 +35,8 @@ export const CreateRoomView: FC = () => {
       <div>
         <form onSubmit={handleSubmit}>
           <div>
-            <label>Name</label>
-            <input type="text" name="name" required />
+            <label htmlFor="create-room-name">Name</label>
+            <input id="create-room-name" type="text" name="name" required />
           </div>
 
           <div>

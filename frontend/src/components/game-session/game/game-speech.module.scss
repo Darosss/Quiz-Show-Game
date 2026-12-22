@@ -12,13 +12,28 @@
   .speechSettings {
     width: 100%;
     height: 100%;
+    padding: var(--space-4);
     text-align: center;
     background: var(--primary-glow);
-    background-color: rgb(var(--primary-second-rgb));
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-md);
   }
 
   .settingsOptions {
     display: flex;
     flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-none);
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
   }
 }
