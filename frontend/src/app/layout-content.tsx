@@ -14,8 +14,8 @@ type LayoutContentProps = {
 
 export const LayoutContent: FC<LayoutContentProps> = ({ children }) => {
   return (
-    <SocketEventsContextProvider>
-      <AuthContextProvider>
+    <AuthContextProvider>
+      <SocketEventsContextProvider>
         <GameSessionContextProvider>
           <Navigation />
           <div className={styles.userDetailsWrapper}>
@@ -24,7 +24,7 @@ export const LayoutContent: FC<LayoutContentProps> = ({ children }) => {
           <ToastContainer />
           <div className={styles.contentWrapper}>{children}</div>
         </GameSessionContextProvider>
-      </AuthContextProvider>
-    </SocketEventsContextProvider>
+      </SocketEventsContextProvider>
+    </AuthContextProvider>
   );
 };
