@@ -16,7 +16,7 @@ export class GameTimerData {
   }
 
   public stopTimer(): void {
-    clearTimeout(this.currentTimer);
+    if (this.currentTimer) clearTimeout(this.currentTimer);
     this.currentTimer = null;
   }
 }

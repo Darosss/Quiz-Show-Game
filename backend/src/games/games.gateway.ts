@@ -26,7 +26,7 @@ export class GamesGateway {
   server: Server<ClientToServerEvents, ServerToClientEvents>;
 
   @SocketEventsSubscribeMessage('getGameSession')
-  async onGetGameSession(@MessageBody() room: Room): Promise<Game> {
+  async onGetGameSession(@MessageBody() room: Room): Promise<Game | null> {
     if (!room.game) return null;
     return await this.gameService.findById(room.game._id);
   }

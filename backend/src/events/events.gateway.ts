@@ -20,7 +20,7 @@ export class EventsGateway {
 
   @SocketEventsSubscribeMessage('joinRoom')
   onJoinRoom(
-    @MessageBody() code,
+    @MessageBody() code: string,
     @ConnectedSocket() client: Socket,
   ): Promise<void> | void {
     return client.join(code);
@@ -28,7 +28,7 @@ export class EventsGateway {
 
   @SocketEventsSubscribeMessage('leaveRoom')
   async onLeaveRoom(
-    @MessageBody() code,
+    @MessageBody() code: string,
     @ConnectedSocket() client: Socket,
   ): Promise<void> {
     return client.leave(code);

@@ -1,9 +1,39 @@
+@use "@/styles/mixins" as *;
+
 .progressBarWrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+
+  progress {
+    flex: 1 1 8rem;
+    width: 100%;
+    min-width: 0;
+    height: 0.75rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    accent-color: var(--color-accent-violet);
+    overflow: hidden;
+  }
+
   span {
-    margin-right: 1rem;
+    flex: 0 0 auto;
+    margin-right: 0;
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
   }
 
   &:hover {
-    filter: brightness(120%);
+    filter: brightness(1.1);
+  }
+
+  @include respond(small) {
+    progress {
+      flex-basis: 100%;
+    }
   }
 }

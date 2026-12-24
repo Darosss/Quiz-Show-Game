@@ -45,12 +45,12 @@ export const LoginForm: FC = () => {
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
       <div>
-        <label>Username</label>
-        <input type="text" name="username" required />
+        <label htmlFor="login-username">Username</label>
+        <input id="login-username" type="text" name="username" required />
       </div>
       <div>
-        <label>Password</label>
-        <input type="password" name="password" required />
+        <label htmlFor="login-password">Password</label>
+        <input id="login-password" type="password" name="password" required />
       </div>
       <div>
         <Button type="submit" defaultButtonType="primary">

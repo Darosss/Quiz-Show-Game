@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import ms from 'ms';
 import { UserTokenInfo } from 'src/shared';
+import { parseMs } from './utils';
+
+type RefreshTokenPayload = Omit<UserTokenInfo, 'iat' | 'exp'>;
 
 @Injectable()
 export class RefreshTokenService {
@@ -11,10 +13,13 @@ export class RefreshTokenService {
   private expiresIn: number;
 
   constructor(private configService: ConfigService) {
-    this.secret = this.configService.get('REFRESH_TOKEN_SECRET');
-    this.expiresIn = ms(
-      `${this.configService.get('REFRESH_TOKEN_EXPIRATION_MS') || '7d'} `,
-    );
+    const secret = this.configService.get<string>('REFRESH_TOKEN_SECRET');
+    if (!secret) throw new Error('REFRESH_TOKEN_SECRET is not set');
+    this.secret = secret;
+
+    const expiration =
+      this.configService.get<string>('REFRESH_TOKEN_EXPIRATION_MS') || '7d';
+    this.expiresIn = parseMs(expiration, 'REFRESH_TOKEN_EXPIRATION_MS');
 
     this.jwt = new JwtService({
       secret: this.secret,
@@ -22,7 +27,7 @@ export class RefreshTokenService {
     });
   }
 
-  async signAsync(payload: any) {
+  async signAsync(payload: RefreshTokenPayload) {
     return this.jwt.signAsync(payload);
   }
 

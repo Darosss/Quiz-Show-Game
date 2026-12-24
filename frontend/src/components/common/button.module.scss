@@ -1,55 +1,72 @@
 .button {
-  border: 0;
-  padding: 5px;
-  border-radius: 0.25rem;
-  cursor: pointer;
+  --button-fill: var(--color-secondary);
 
-  &:hover {
-    filter: hue-rotate(20deg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-none);
+  background-color: var(--button-fill);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-sm);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+
+  /* Low-specificity states let nav/other consumers override the surface look. */
+  &:where(:hover:not(:disabled)) {
+    background-color: color-mix(
+      in srgb,
+      var(--button-fill) 88%,
+      var(--text-primary)
+    );
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  &:where(:active:not(:disabled)) {
+    transform: translateY(1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &:where(:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:where(:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
   }
 
   &.primary {
-    background: linear-gradient(
-      to bottom,
-      rgb(var(--primary-first-rgb)),
-      rgb(var(--primary-second-rgb))
-    );
-    color: #ffffff;
+    --button-fill: var(--color-primary);
   }
 
   &.secondary {
-    background: linear-gradient(
-      to bottom,
-      rgb(var(--secondary-first-rgb)),
-      rgb(var(--secondary-second-rgb))
-    );
-    color: #ffffff;
+    --button-fill: var(--color-secondary);
   }
 
   &.danger {
-    background: linear-gradient(
-      to bottom,
-      rgb(var(--danger-first-rgb)),
-      rgb(var(--danger-second-rgb))
-    );
-    color: #ffffff;
+    --button-fill: var(--color-danger);
   }
 
   &.info {
-    background: linear-gradient(
-      to bottom,
-      rgb(var(--info-first-rgb)),
-      rgb(var(--info-second-rgb))
-    );
-    color: #ffffff;
+    --button-fill: var(--color-info);
   }
 
   &.success {
-    background: linear-gradient(
-      to bottom,
-      rgb(var(--success-first-rgb)),
-      rgb(var(--success-second-rgb))
-    );
-    color: #ffffff;
+    --button-fill: var(--color-success);
   }
 }

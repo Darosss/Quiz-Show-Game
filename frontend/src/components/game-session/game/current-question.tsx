@@ -61,10 +61,9 @@ export const CurrentQuestion: FC<CurrentQuestionProps> = ({ showCorrect }) => {
             >
               {new Map(Object.entries(data.name)).get(language)}
               <div
-                className={`${styles.answerSign} 
-                  ${styles[`answer${id}`]}
-                `}
-              ></div>
+                aria-hidden="true"
+                className={`${styles.answerSign} ${styles[`answer${id}`]}`}
+              />
             </Button>
           )
         )}

@@ -4,6 +4,7 @@ import { RoomsService } from 'src/rooms';
 import { EventsGateway } from 'src/events';
 import {
   CurrentTimerGameStage,
+  CurrentTimerGame,
   Game,
   PlayerDataGame,
   Room,
@@ -42,16 +43,23 @@ export class GamesSessionsService {
 
   async createAndStartSession(data: CreateGameSessionDto): Promise<Game> {
     const createdGame = await this.onGameCreate(data);
+    const currentTimer = createdGame.currentTimer;
+    if (!currentTimer) {
+      throw new Error('Cannot start game session: game has no current timer');
+    }
+
     this.ongoingGamesTimers.set(
       String(createdGame._id), //Casting to ensure that it will be string. Problems with Mongo ObjectIds,
-      new GameTimerData({ currentStage: createdGame.currentTimer.stage }),
+      new GameTimerData({ currentStage: currentTimer.stage }),
     );
     const { game } = await this.onStagesTimeout(createdGame, data.room);
     return game;
   }
 
   private getStageDetails(
-    data: Pick<Game, 'options' | 'currentTimer' | 'currentQuestionNumber'>,
+    data: Pick<Game, 'options' | 'currentQuestionNumber'> & {
+      currentTimer: CurrentTimerGame;
+    },
     isEnded: boolean,
   ): GetStageDetailsReturnType {
     const options = data.options;
@@ -89,6 +97,8 @@ export class GamesSessionsService {
           onStageFn: this.onAnswerTimeStage.bind(this),
         };
     }
+
+    throw new Error(`Unknown game stage: ${String(data.currentTimer.stage)}`);
   }
 
   private async onStagesTimeout(
@@ -98,13 +108,26 @@ export class GamesSessionsService {
   ): Promise<OnStagesTimeoutReturnType> {
     let updatedGameInstance: Game = game;
     const isEnded =
-      updatedGameInstance.currentTimer.stage ===
+      updatedGameInstance.currentTimer?.stage ===
         CurrentTimerGameStage.QUESTION_RESULT &&
       updatedGameInstance.currentQuestionNumber >=
         updatedGameInstance.options.questionsCount
         ? true
         : false;
-    const stageDetails = this.getStageDetails(updatedGameInstance, isEnded);
+    const currentTimer = updatedGameInstance.currentTimer;
+    if (!currentTimer) {
+      throw new Error(
+        'Cannot determine stage details: game has no current timer',
+      );
+    }
+    const stageDetails = this.getStageDetails(
+      {
+        options: updatedGameInstance.options,
+        currentQuestionNumber: updatedGameInstance.currentQuestionNumber,
+        currentTimer,
+      },
+      isEnded,
+    );
 
     const timeout = setTimeout(async () => {
       updatedGameInstance = await stageDetails.onStageFn(
@@ -189,11 +212,9 @@ export class GamesSessionsService {
     return updatedGameWithPossibleAnswers;
   }
 
-  private async onGameQuestionStage(
-    data: Pick<Game, '_id' | 'currentQuestionNumber' | 'playersData'>,
-    roomData: Pick<Room, 'code'>,
-    delayMs: number,
-  ) {
+  private async onGameQuestionStage<
+    T extends Pick<Game, '_id' | 'currentQuestionNumber' | 'playersData'>,
+  >(data: T, roomData: Pick<Room, 'code'>, delayMs: number): Promise<T | Game> {
     const { _id: gameId, playersData, currentQuestionNumber } = data;
     const newPlayersData = new Map(
       [...playersData].map(([id, data]) => {
@@ -203,7 +224,7 @@ export class GamesSessionsService {
     const randomCategory = await this.categoriesService.getRandomCategory();
     //TODO: note - thats temporary solution till I do choosing category etc, etc
     //Also ensure that game has at least some questions in each category etc..
-    if (!randomCategory) return;
+    if (!randomCategory) return data;
 
     const randomQuestion =
       await this.questionsService.getRandomQuestionByCategoryId(
@@ -220,14 +241,18 @@ export class GamesSessionsService {
         date: addSecondsToDate(delayMs / 1000),
       },
     });
+    const currentQuestion = updatedGame.currentQuestion;
+    if (!currentQuestion) {
+      throw new Error('Cannot emit new question: game has no current question');
+    }
     this.eventsGateway.server.to(roomData.code).emit('showNewQuestionInGame', {
       data: updatedGame,
-      questionData: updatedGame.currentQuestion,
+      questionData: currentQuestion,
     });
     return updatedGame;
   }
 
-  private async onGameCreate(data: CreateGameSessionDto) {
+  private async onGameCreate(data: CreateGameSessionDto): Promise<Game> {
     const game = await this.gameService.create({
       ...data,
       playersData: new Map(
@@ -235,7 +260,7 @@ export class GamesSessionsService {
       ),
       currentTimer: {
         stage: CurrentTimerGameStage.GAME_STARTING,
-        date: addSecondsToDate(data.options.startGameMs / 1000 || 2000),
+        date: addSecondsToDate((data.options?.startGameMs || 0) / 1000 || 2000),
       },
     });
 
@@ -275,7 +300,7 @@ export class GamesSessionsService {
         'endGame',
         await this.gameService.update(data._id, { isFinished: true }),
       );
-    this.ongoingGamesTimers.get(String(data._id)).stopTimer();
+    this.ongoingGamesTimers.get(String(data._id))?.stopTimer();
     this.ongoingGamesTimers.delete(String(data._id));
     await this.gameService.remove(data._id);
     return data;
@@ -284,14 +309,26 @@ export class GamesSessionsService {
   private async handleScorePointsPlayersLogic(
     data: Pick<Game, '_id' | 'options' | 'playersData' | 'currentQuestion'>,
   ) {
+    const currentQuestion = data.currentQuestion;
+    if (!currentQuestion) {
+      throw new Error('Cannot score players without a current question');
+    }
+
     const playersDataInst = new Map(data.playersData);
 
     data.playersData.forEach((value, key) => {
-      const madeCorrectAnswer = value.currentAnswer
-        ? Object.entries(data.currentQuestion.answers).find(
-            ([answerId]) => answerId === value.currentAnswer,
-          )[1].isCorrect
-        : null;
+      let madeCorrectAnswer: boolean | undefined | null = null;
+      if (value.currentAnswer) {
+        const matchedAnswer = Object.entries(currentQuestion.answers).find(
+          ([answerId]) => answerId === value.currentAnswer,
+        );
+        if (!matchedAnswer) {
+          throw new Error(
+            `Cannot find answer "${value.currentAnswer}" in the current question`,
+          );
+        }
+        madeCorrectAnswer = matchedAnswer[1].isCorrect;
+      }
 
       const scoreValue = madeCorrectAnswer
         ? data.options.pointsPerCorrect
@@ -299,6 +336,7 @@ export class GamesSessionsService {
 
       if (playersDataInst.has(key)) {
         const previousPlayerData = playersDataInst.get(key);
+        if (!previousPlayerData) return;
 
         const newScoreValue = Math.max(
           0,

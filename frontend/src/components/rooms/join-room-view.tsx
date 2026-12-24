@@ -33,8 +33,8 @@ export const JoinRoomView: FC = () => {
       <h2>Join to room</h2>
       <form onSubmit={handleSubmit}>
         <div>
-          <label>Room code</label>
-          <input type="text" name="code" required />
+          <label htmlFor="join-room-code">Room code</label>
+          <input id="join-room-code" type="text" name="code" required />
         </div>
 
         <div>

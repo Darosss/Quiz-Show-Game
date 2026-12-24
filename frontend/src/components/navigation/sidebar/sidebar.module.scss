@@ -1,42 +1,122 @@
-@import "@/styles/mixins";
+@use "@/styles/mixins" as *;
 
-.wrapper {
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+
+  @include respond(medium) {
+    display: block;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  position: fixed;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: rgba(4, 8, 18, 0.55);
+  cursor: default;
+}
+
+.wrapper {
+  position: absolute;
   top: 0;
-  left: 0;
-  z-index: 100;
-  font-size: 5dvw;
-  visibility: hidden;
-  background-color: rgb(var(--primary-second-rgb));
-  background-image: var(--primary-glow);
-  @include respond(small) {
-    visibility: visible;
+  right: 0;
+  bottom: 0;
+  width: min(22rem, calc(100vw - 1rem));
+  max-width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: calc(var(--space-3) + env(safe-area-inset-top, 0px))
+    calc(var(--space-3) + env(safe-area-inset-right, 0px))
+    calc(var(--space-4) + env(safe-area-inset-bottom, 0px))
+    calc(var(--space-3) + env(safe-area-inset-left, 0px));
+  font-size: var(--font-size-base);
+  background-color: rgba(var(--bg-surface-rgb), 0.97);
+  border-left: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.drawerTitle {
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.drawerHeaderActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Scoped so the shared Button variant cannot override the surface control. */
+.wrapper button.closeButton {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  background-color: rgba(var(--bg-elevated-rgb), 0.9);
+  box-shadow: var(--shadow-sm);
+
+  &:hover {
+    background-color: rgba(var(--bg-elevated-rgb), 1);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
   }
 
-  button.closeButton {
-    position: absolute;
-    top: 0;
-    right: 0;
-    border: 0;
-    &:hover {
-      filter: hue-rotate(25deg);
-    }
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.drawerNav {
+  min-width: 0;
 
   ul {
     list-style: none;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    width: 80%;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: var(--space-2);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
     li {
       width: 100%;
-      margin-top: 1rem;
+      margin-top: 0;
     }
   }
 }

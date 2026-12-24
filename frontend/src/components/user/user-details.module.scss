@@ -1,4 +1,7 @@
 .userDetailsWrapper {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-around;
+  gap: var(--space-2) var(--space-4);
+  text-align: center;
 }

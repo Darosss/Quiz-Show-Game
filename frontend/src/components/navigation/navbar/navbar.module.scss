@@ -1,42 +1,101 @@
-@import "@/styles/mixins";
+@use "@/styles/mixins" as *;
 
 .wrapper {
   width: 100%;
-  height: var(--navbar-height);
+  min-height: var(--navbar-height);
   position: sticky;
   top: 0;
-  background-image: var(--primary-glow);
+  z-index: 20;
+  background-color: rgba(var(--bg-surface-rgb), 0.92);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
 
-  .hamburgerMenu {
-    display: inline-flex;
-    align-items: center;
-    visibility: hidden;
-    border: 0;
+.inner {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(0.4rem, 1.5vw, 0.75rem);
+  min-height: var(--navbar-height);
+  padding: 0.5rem clamp(0.5rem, 2vw, 1.25rem);
+  font-size: var(--font-size-base);
+}
 
-    @include respond(small) {
-      visibility: visible;
-    }
+.logoLink {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(2.75rem, 7vw, 4.5rem);
+  height: clamp(2.75rem, 7vw, 4.5rem);
+  aspect-ratio: 1;
+}
 
-    &:hover {
-      filter: hue-rotate(180deg);
-    }
-  }
-  & > div {
+.desktopNav {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  ul {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    font-size: 3vmin;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    list-style: none;
+  }
 
-    ul {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      width: 100%;
-      list-style: none;
-      visibility: visible;
-      @include respond(small) {
-        visibility: hidden;
-      }
-    }
+  @include respond(medium) {
+    display: none;
+  }
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Scoped so the shared Button surface styles cannot override this control. */
+.inner .actions button.hamburgerMenu {
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  background: rgba(var(--bg-elevated-rgb), 0.9);
+  box-shadow: var(--shadow-sm);
+
+  @include respond(medium) {
+    display: inline-flex !important;
+  }
+
+  &:hover {
+    background: rgba(var(--bg-elevated-rgb), 1);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
   }
 }

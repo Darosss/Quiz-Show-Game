@@ -1,12 +1,12 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model, ProjectionType, UpdateQuery } from 'mongoose';
+import { QueryFilter, Model, ProjectionType, UpdateQuery } from 'mongoose';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { ManageUserInRoom } from './enums';
 import { ManagePlayerReadiness, Room, User } from 'src/shared';
 import { Room as RoomSchema } from './schemas/room.schema';
-type FilterRoomType = FilterQuery<Room>;
+export type RoomFilter = QueryFilter<Room>;
 type ProjectonType = ProjectionType<Room>;
 
 const populate = [
@@ -28,17 +28,15 @@ export class RoomsService {
   }
 
   findAll(): Promise<Room[]> {
-    return this.roomModel.find().exec();
+    return this.roomModel.find().lean().exec();
   }
 
-  async findOne(
-    filter: FilterRoomType,
-    projection?: ProjectonType,
-  ): Promise<Room> {
+  async findOne(filter: RoomFilter, projection?: ProjectonType): Promise<Room> {
     const foundRoom = await this.roomModel
       .findOne(filter, projection, {
         populate,
       })
+      .lean()
       .exec();
 
     if (!foundRoom)
@@ -49,14 +47,31 @@ export class RoomsService {
     return foundRoom;
   }
 
-  findById(id: string, projection?: ProjectonType): Promise<Room> {
-    return this.roomModel.findById(id, projection);
+  async findById(id: string, projection?: ProjectonType): Promise<Room> {
+    const foundRoom = await this.roomModel
+      .findById(id, projection)
+      .lean()
+      .exec();
+
+    if (!foundRoom)
+      throw new NotFoundException({
+        message: `Room not found`,
+      });
+
+    return foundRoom;
   }
 
   async update(id: string, updateData: UpdateRoomDto): Promise<Room> {
-    return this.roomModel
+    const updatedRoom = await this.roomModel
       .findByIdAndUpdate(id, updateData, { new: true })
       .exec();
+
+    if (!updatedRoom)
+      throw new NotFoundException({
+        message: `Room not found`,
+      });
+
+    return updatedRoom;
   }
 
   remove(id: string) {
@@ -68,26 +83,25 @@ export class RoomsService {
     userId: string,
     action: ManageUserInRoom,
   ): Promise<Room> {
-    try {
-      const update: UpdateQuery<Room> = {};
+    const update: UpdateQuery<Room> = {};
 
-      if (action === ManageUserInRoom.ADD) {
-        update.$push = { players: userId };
-      } else if (action === ManageUserInRoom.REMOVE) {
-        update.$pull = { players: userId };
-      }
+    if (action === ManageUserInRoom.ADD) {
+      update.$push = { players: userId };
+    } else if (action === ManageUserInRoom.REMOVE) {
+      update.$pull = { players: userId };
+    }
 
-      const room = await this.roomModel.findByIdAndUpdate(roomId, update, {
+    const room = await this.roomModel
+      .findByIdAndUpdate(roomId, update, {
         new: true,
         populate,
-      });
+      })
+      .lean()
+      .exec();
 
-      if (!room) throw new NotFoundException('Room not found');
+    if (!room) throw new NotFoundException('Room not found');
 
-      return room;
-    } catch (error) {
-      console.error('Error managing user in room:', error);
-    }
+    return room;
   }
 
   async changeRoomsOwner(roomId: string, newOwner: User) {
@@ -101,34 +115,29 @@ export class RoomsService {
     room: Room,
     userId: string,
     action: ManagePlayerReadiness,
-  ) {
-    try {
-      const update: UpdateQuery<Room> = {};
-      if (action === ManagePlayerReadiness.READY) {
-        update.$push = { playersReadiness: userId };
-      } else if (action === ManagePlayerReadiness.NOT_READY) {
-        update.$pull = { playersReadiness: userId };
-      }
-
-      //Note: the reason why I add +1 is because its checking before update
-      if (
-        room.players.length === room.playersReadiness.length + 1 &&
-        action === ManagePlayerReadiness.READY
-      )
-        update.$set = { canStart: true };
-      else update.$set = { canStart: false };
-
-      const updatedRoom = await this.roomModel.findByIdAndUpdate(
-        room._id,
-        update,
-        { populate, new: true },
-      );
-
-      if (!updatedRoom) throw new NotFoundException('Room not found');
-
-      return updatedRoom;
-    } catch (error) {
-      console.error('Error managing user readiness in room:', error);
+  ): Promise<Room> {
+    const update: UpdateQuery<Room> = {};
+    if (action === ManagePlayerReadiness.READY) {
+      update.$push = { playersReadiness: userId };
+    } else if (action === ManagePlayerReadiness.NOT_READY) {
+      update.$pull = { playersReadiness: userId };
     }
+
+    //Note: the reason why I add +1 is because its checking before update
+    if (
+      room.players.length === room.playersReadiness.length + 1 &&
+      action === ManagePlayerReadiness.READY
+    )
+      update.$set = { canStart: true };
+    else update.$set = { canStart: false };
+
+    const updatedRoom = await this.roomModel
+      .findByIdAndUpdate(room._id, update, { populate, new: true })
+      .lean()
+      .exec();
+
+    if (!updatedRoom) throw new NotFoundException('Room not found');
+
+    return updatedRoom;
   }
 }
