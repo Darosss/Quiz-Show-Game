@@ -1,7 +1,6 @@
 import { FC } from "react";
 import { QuestionAnswerType } from "@/shared/types";
 import { useSocketEventsContext } from "@/socket/socket-events-context";
-import { useAuthContext } from "@/components/auth";
 import { Button } from "@/components/common";
 import styles from "./game-playing.module.scss";
 import { useGameSessionContext } from "../game-session-context";
@@ -10,11 +9,6 @@ type CurrentQuestionProps = {
 };
 
 export const CurrentQuestion: FC<CurrentQuestionProps> = ({ showCorrect }) => {
-  const {
-    apiUser: {
-      api: { data: authData },
-    },
-  } = useAuthContext();
   const {
     currentGameSessionApi: {
       api: { responseData: gameSessionData },
@@ -53,7 +47,6 @@ export const CurrentQuestion: FC<CurrentQuestionProps> = ({ showCorrect }) => {
                 if (gameSessionData.data?.canAnswer) {
                   chooseAnswer({
                     answerId: id,
-                    playerId: authData.sub,
                     gameId: gameSessionId,
                   });
                 }

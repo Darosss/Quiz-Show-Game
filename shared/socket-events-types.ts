@@ -28,7 +28,6 @@ export type ServerToClientEvents = {
 export type ClientToServerEvents = {
   joinRoom: (code: Room["code"]) => void;
   leaveRoom: (code: Room["code"]) => void;
-  getGameSession: (room: Room, cb: (e: Game) => Promise<Game>) => void;
   chooseAnswer: (data: ChooseAnswerData) => void;
 };
 
@@ -46,7 +45,6 @@ type UserJoinLeaveData = {
 
 export type ChooseAnswerData = {
   gameId: string;
-  playerId: string;
   answerId: string;
 };
 
