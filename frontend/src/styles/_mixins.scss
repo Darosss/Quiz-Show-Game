@@ -1,31 +1,24 @@
+// Coherent responsive scale (max-width, desktop-first).
+// Anchors: 480 / 768 / 1024 / 1280. Names kept stable for existing modules.
 @mixin respond($breakpoint) {
-  @if $breakpoint == medium {
-    @media (max-width: 768px) {
+  @if $breakpoint == xsmall {
+    @media (max-width: 480px) {
       @content;
     }
-  }
-  @if $breakpoint == small {
+  } @else if $breakpoint == small {
     @media (max-width: 576px) {
       @content;
     }
-  }
-  @if $breakpoint == xsmall {
-    @media (max-width: 821px) {
+  } @else if $breakpoint == medium {
+    @media (max-width: 768px) {
       @content;
     }
-  }
-  @if $breakpoint == medium {
-    @media (max-width: 1025px) {
+  } @else if $breakpoint == large {
+    @media (max-width: 1024px) {
       @content;
     }
-  }
-  @if $breakpoint == large {
-    @media (max-width: 1281px) {
-      @content;
-    }
-  }
-  @if $breakpoint == xlarge {
-    @media (max-width: 1440px) {
+  } @else if $breakpoint == xlarge {
+    @media (max-width: 1280px) {
       @content;
     }
   }

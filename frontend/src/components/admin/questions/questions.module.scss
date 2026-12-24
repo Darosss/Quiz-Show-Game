@@ -1,75 +1,176 @@
+@use "@/styles/mixins" as *;
+
 .questionsListWrapper {
   display: flex;
   flex-direction: column;
-  max-height: 95%;
-  min-height: 95%;
-  flex: 1 0 90%;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 
-  .questionListHeaderWrapper,
-  .questionsListData {
-    justify-content: space-between;
-    align-items: center;
-    .questionName {
-      max-width: 60%;
-      min-width: 60%;
-    }
-    .questionCategory {
-      max-width: 25%;
-      min-width: 25%;
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+
+  & > div:first-of-type {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    & > button {
+      flex: 1 1 6rem;
+      min-width: 0;
+      min-height: 44px;
     }
   }
 
   .questionTableDataWrapper {
-    max-height: inherit;
-    overflow-x: hidden;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
 
-    & > div {
-      max-height: inherit;
+    & > div:last-child {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
     }
   }
 
   .questionListHeaderWrapper {
-    color: rgb(var(--info-second-rgb));
-    display: flex;
-    border-bottom: 1px solid rgb(var(--info-second-rgb));
-    margin-bottom: 0.2rem;
-    position: sticky;
-    top: 0;
-    background: var(--primary-glow);
-    background-color: rgb(var(--primary-second-rgb));
+    display: none;
   }
+
   .questionsListData {
     display: flex;
-    border: 1px solid rgb(var(--secondary-second-rgb));
-    padding: 0.2rem;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+
+    .questionName {
+      min-width: 0;
+      font-size: var(--font-size-base);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .questionCategory {
+      min-width: 0;
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+      overflow-wrap: anywhere;
+    }
+
+    & > div:last-child {
+      display: flex;
+      justify-content: flex-end;
+
+      button {
+        min-height: 44px;
+      }
+    }
+  }
+
+  @include respond(medium) {
+    .questionListHeaderWrapper {
+      display: flex;
+      position: static;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      background-color: var(--bg-muted);
+
+      & > div {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      & > div:last-child {
+        flex: 0 0 5rem;
+        text-align: right;
+      }
+    }
+
+    .questionTableDataWrapper > div:last-child {
+      gap: 0;
+    }
+
+    .questionsListData {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-2);
+      border: 0;
+      border-bottom: 1px solid var(--border-color);
+      border-radius: 0;
+      box-shadow: none;
+      background-color: transparent;
+
+      .questionName {
+        flex: 1 1 0;
+      }
+
+      .questionCategory {
+        flex: 1 1 0;
+      }
+
+      & > div:last-child {
+        flex: 0 0 5rem;
+      }
+    }
   }
 }
 
 .questionFormWrapper {
+  width: 100%;
+  min-width: 0;
+
   & > div {
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
 
   .answersWrapper {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
     max-height: 25dvh;
-    overflow-x: hidden;
-    min-width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
 
     & > div {
-      margin-top: 0.1rem;
-      width: 100%;
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-    }
-    input {
-      width: 50%;
-    }
-    button {
-      width: 20%;
+      gap: var(--space-2);
+      width: 100%;
+      min-width: 0;
+
+      input {
+        flex: 1 1 10rem;
+        width: auto;
+        min-width: 0;
+      }
+
+      button {
+        flex: 0 0 auto;
+        min-height: 44px;
+        width: auto;
+      }
     }
   }
 }

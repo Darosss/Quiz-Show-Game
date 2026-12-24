@@ -1,18 +1,11 @@
-$answer0: #eab308;
-$answer1: #06b6d4;
-$answer2: #f97316;
-$answer3: #ef4444;
-$answer4: #292524;
-$answer5: #6366f1;
-$answer6: #d946ef;
-$answer7: #f43f5e;
-$answer8: #f0abfc;
-$answerCorrect: #16a34a;
+@use "@/styles/mixins" as *;
 
 .gamePlayingWrapper {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
   position: relative;
 
   .speechOptions {
@@ -23,127 +16,213 @@ $answerCorrect: #16a34a;
     bottom: 0;
     display: flex;
     justify-content: center;
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
+    }
   }
 
   .gameDetailsWrapper {
     display: grid;
-    grid-template-columns: 1fr 0.35fr;
-    grid-template-rows: 0.15fr 1fr;
-    min-height: 100%;
-    gap: 0px 0px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
-    min-width: 100%;
     grid-template-areas:
-      "TIMER TIMER"
-      "GAME-DETAILS PLAYERS";
+      "TIMER"
+      "GAME-DETAILS"
+      "PLAYERS";
+
     & > div {
-      box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px,
-        rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px,
-        rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+      min-width: 0;
       max-width: 100%;
-      min-width: 100%;
-      height: 100%;
+      padding: var(--space-3);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-md);
       text-align: center;
     }
 
     .timer {
       grid-area: TIMER;
+      font-size: var(--font-size-md);
+      font-weight: 700;
+
+      .timerValue {
+        overflow-wrap: anywhere;
+      }
     }
 
     .players {
       grid-area: PLAYERS;
-      justify-self: stretch;
-      align-self: center;
+      min-width: 0;
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
 
       .gamePlayersWrapper {
+        flex: 0 0 7rem;
         display: flex;
-        justify-content: space-around;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
         position: relative;
+        min-width: 0;
+        overflow: hidden;
 
         .indicatorAnswer {
-          width: 5%;
-          min-height: 50%;
-          border-radius: 0.5rem;
-          position: absolute;
-          right: 2%;
+          flex: 0 0 0.5rem;
+          width: 0.5rem;
+          min-height: 2rem;
+          border-radius: var(--radius-pill);
+        }
+
+        & > div:not(.indicatorAnswer) {
+          min-width: 0;
+          font-size: var(--font-size-sm);
+          overflow-wrap: anywhere;
         }
       }
 
       & > div {
-        padding: 0.5rem 0;
-        box-shadow: rgba(var(--primary-second-rgb), 0.25) 0px 30px 60px -12px inset,
-          rgba(var(--primary-first-rgb), 0.25) 0px 18px 36px -18px inset;
+        padding: var(--space-2) 0;
       }
     }
 
     .gameDetails {
       grid-area: GAME-DETAILS;
+      min-width: 0;
 
       .currentQuestionWrapper {
         display: flex;
         flex-direction: column;
-        min-height: 100%;
-        justify-content: space-around;
+        gap: var(--space-3);
         align-items: center;
+        width: 100%;
+        min-width: 0;
+
+        h2 {
+          font-size: var(--font-size-md);
+        }
+
+        h3 {
+          font-size: var(--font-size-lg);
+          overflow-wrap: anywhere;
+        }
 
         .answersWrapper {
-          max-width: 80%;
-          min-width: 80%;
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          & > * {
-            margin: 0.5rem;
-          }
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: var(--space-2);
+          width: 100%;
+          min-width: 0;
+          max-width: 100%;
+
           & > button {
-            max-width: 40%;
-            min-width: 40%;
             position: relative;
+            width: 100%;
+            min-width: 0;
+            min-height: 56px;
+            padding: var(--space-2) var(--space-3);
+            color: #fff;
+            overflow-wrap: anywhere;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+
             .answerSign {
               position: absolute;
-              right: 2%;
-              top: 25%;
-              min-width: 5%;
-              min-height: 50%;
-              border-radius: 1rem;
+              right: var(--space-1);
+              top: 50%;
+              width: 0.5rem;
+              min-height: 1.5rem;
+              transform: translateY(-50%);
+              border-radius: var(--radius-pill);
             }
           }
         }
       }
     }
+
+    @media (min-width: 769px) {
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.35fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas:
+        "TIMER TIMER"
+        "GAME-DETAILS PLAYERS";
+
+      .players {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        overflow-x: visible;
+
+        .gamePlayersWrapper {
+          flex: 1 1 auto;
+          width: 100%;
+          flex-direction: column;
+          align-items: stretch;
+          min-height: 44px;
+          overflow: visible;
+
+          .indicatorAnswer {
+            position: absolute;
+            right: var(--space-1);
+            top: 50%;
+            min-height: 2rem;
+            transform: translateY(-50%);
+          }
+        }
+      }
+    }
+  }
+
+  @include respond(medium) {
+    .speechOptions {
+      position: static;
+      inset: auto;
+      justify-content: flex-end;
+      padding: 0 var(--space-2);
+      margin-bottom: calc(-1 * var(--space-6));
+      z-index: 3;
+    }
   }
 }
 
 .answer0 {
-  background: $answer0;
+  background: var(--answer-1);
 }
 .answer1 {
-  background: $answer1;
+  background: var(--answer-2);
 }
 .answer2 {
-  background: $answer2;
+  background: var(--answer-3);
 }
 .answer3 {
-  background: $answer3;
+  background: var(--answer-4);
 }
 .answer4 {
-  background: $answer4;
+  background: var(--answer-5);
 }
 .answer5 {
-  background: $answer5;
+  background: var(--answer-6);
 }
 .answer6 {
-  background: $answer6;
+  background: var(--answer-7);
 }
 .answer7 {
-  background: $answer7;
+  background: var(--answer-8);
 }
 
 .answerCorrect {
-  background: $answerCorrect;
+  background: var(--answer-correct);
+  box-shadow: var(--shadow-glow-violet);
 }
 
 .answered {
-  box-shadow: rgba(var(--info-second-rgb), 0.25) 0px 30px 60px -12px inset,
-    rgba(var(--info-first-rgb), 0.25) 0px 18px 36px -18px inset !important;
+  outline: 2px solid var(--color-info);
+  outline-offset: -2px;
+  box-shadow: var(--shadow-sm) !important;
 }

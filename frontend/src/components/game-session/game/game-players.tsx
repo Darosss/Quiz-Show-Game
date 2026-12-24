@@ -34,6 +34,7 @@ export const GamePlayers: FC = () => {
         ${userAnswered ? styles.answered : ""}`}
       >
         <div
+          aria-hidden="true"
           className={`${styles.indicatorAnswer}
         ${
           showUserAnswer
@@ -41,9 +42,7 @@ export const GamePlayers: FC = () => {
             : ""
         }
         `}
-        >
-          {" "}
-        </div>
+        />
         <div>{player.username}</div>
         <div>{currentPlayerData?.score}</div>
       </div>

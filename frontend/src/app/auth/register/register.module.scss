@@ -1,5 +1,13 @@
+@use "@/styles/mixins" as *;
+
 .registerPageWrapper {
   display: flex;
   justify-content: center;
-  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4) 0;
+
+  @include respond(xsmall) {
+    padding: var(--space-2) 0;
+  }
 }

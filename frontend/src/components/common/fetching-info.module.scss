@@ -1,5 +1,5 @@
 .fetchngInfoWrapper {
-  font-size: 2em;
+  font-size: var(--font-size-lg);
   min-height: 100%;
   width: 100%;
   display: flex;
@@ -27,7 +27,7 @@
 }
 
 .loading {
-  font-size: 2em;
+  font-size: var(--font-size-lg);
   & > div.content {
     animation: loadingAnimation 5s ease-in-out 0s infinite normal both;
 
