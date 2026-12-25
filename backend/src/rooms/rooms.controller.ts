@@ -18,6 +18,7 @@ import { RolesAdminSuperAdminGuard } from 'src/auth';
 import { UsersService } from 'src/users';
 import { AuthRequest, ControllerResponseReturn } from 'src/types';
 import { randomUUID } from 'crypto';
+import { Types } from 'mongoose';
 import { ManageUserInRoom } from './enums';
 import { EventsGateway } from 'src/events/events.gateway';
 import {
@@ -46,7 +47,9 @@ export class RoomsController {
     const user = await this.usersService.findOne({ _id: req.user.sub });
 
     try {
-      const filter: RoomFilter = { 'owner._id': user._id };
+      const filter = {
+        owner: new Types.ObjectId(user._id),
+      } as unknown as RoomFilter;
       return {
         data: await this.roomsService.findOne(filter),
         message: 'You already have a created room',
