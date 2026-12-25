@@ -9,9 +9,10 @@ import { RoomsModule } from './rooms';
 import { EventsModule } from './events/events.module';
 import { QuestionsModule } from './questions/questions.module';
 import { CategoriesModule } from './categories/categories.module';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { RefreshTokenMiddleware } from './auth/refresh-token.middleware';
+import { AppThrottlerGuard } from './app-throttler.guard';
 
 @Module({
   imports: [
@@ -41,7 +42,7 @@ import { RefreshTokenMiddleware } from './auth/refresh-token.middleware';
     CategoriesModule,
   ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [AppService, { provide: APP_GUARD, useClass: AppThrottlerGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

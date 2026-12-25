@@ -48,7 +48,7 @@ export const ParticipantRoomActions: FC = () => {
 const ReadyButton: FC = () => {
   const {
     currentRoomApi: {
-      api: { responseData, setResponseData },
+      api: { responseData },
     },
   } = useRoomLobbyContext();
 
@@ -66,31 +66,6 @@ const ReadyButton: FC = () => {
       url: `rooms/set-ready/${action}`,
       method: "POST",
       notification: { pendingText: `Trying to be ${action} in. Please wait` },
-    }).then((response) => {
-      const data = response?.data;
-
-      if (data)
-        setResponseData((prevState) => {
-          if (!prevState.data) return prevState;
-
-          const { players, playersReadiness } = prevState.data;
-          const newCanStart = players.length === playersReadiness.length;
-
-          const newPlayersReadiness = ready
-            ? playersReadiness.filter((id) => id !== data)
-            : [...playersReadiness, data];
-
-          const newState = {
-            ...prevState,
-            data: {
-              ...prevState.data,
-              playersReadiness: newPlayersReadiness,
-              canStart: newCanStart,
-            },
-          };
-
-          return newState;
-        });
     });
   };
 

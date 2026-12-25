@@ -4,6 +4,7 @@ import {
   ServerToClientEvents,
   ClientToServerEvents,
 } from "@/shared/socket-events-types";
+import { useAuthContext } from "@/components/auth";
 import { getSocketEventsFunctions } from "./events";
 import { getSocketEmitsFunctions } from "./emits";
 import { SocketContexType } from "./types";
@@ -16,10 +17,28 @@ export const SocketEventsContext = createContext<SocketContexType | null>(null);
 export const SocketEventsContextProvider: FC<
   SocketEventsContextProviderProps
 > = ({ children }) => {
-  const ioConnection = io(process.env.NEXT_PUBLIC_BACKEND_URL) as Socket<
-    ServerToClientEvents,
-    ClientToServerEvents
-  >;
+  const { isLoggedIn } = useAuthContext();
+  const ioConnection = useMemo(
+    () =>
+      io(process.env.NEXT_PUBLIC_BACKEND_URL, {
+        withCredentials: true,
+        autoConnect: false,
+      }) as Socket<ServerToClientEvents, ClientToServerEvents>,
+    []
+  );
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      ioConnection.connect();
+    } else {
+      ioConnection.disconnect();
+    }
+
+    return () => {
+      ioConnection.disconnect();
+    };
+  }, [ioConnection, isLoggedIn]);
+
   const emits = useMemo<SocketContexType["emits"]>(() => {
     return getSocketEmitsFunctions(ioConnection);
   }, [ioConnection]);
@@ -28,20 +47,6 @@ export const SocketEventsContextProvider: FC<
     return getSocketEventsFunctions(ioConnection);
   }, [ioConnection]);
 
-  useEffect(() => {
-    if (!ioConnection || !events) return;
-
-    //TODO: backend
-    // events.forceReconnect.on(() => {
-    //   ioConnection.disconnect();
-
-    //   ioConnection.connect();
-    // });
-
-    // return () => {
-    //   events.forceReconnect.off();
-    // };
-  }, [ioConnection, events]);
   return (
     <SocketEventsContext.Provider value={{ emits, events }}>
       {children}

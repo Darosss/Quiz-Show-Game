@@ -9,7 +9,10 @@ import { JwtService, TokenExpiredError } from '@nestjs/jwt';
 import { IS_PUBLIC_KEY } from './decorators';
 import { JWT_SECRET } from 'src/configs';
 import { Request } from 'express';
+import { Socket } from 'socket.io';
+import { WsException } from '@nestjs/websockets';
 import { ACCESS_TOKEN_NAME } from './utils';
+import { UserTokenInfo } from 'src/shared';
 
 const UNAUTHORIZED_ERROR_MESSAGE = 'You need to log in to perform this action';
 
@@ -26,6 +29,13 @@ export class AuthGuard implements CanActivate {
       context.getClass(),
     ]);
     if (isPublic) {
+      return true;
+    }
+
+    if (context.getType() === 'ws') {
+      const client = context.switchToWs().getClient<Socket>();
+      const user = client.data?.user as UserTokenInfo | undefined;
+      if (!user) throw new WsException('Unauthorized');
       return true;
     }
 
@@ -52,7 +62,6 @@ export class AuthGuard implements CanActivate {
   }
 
   private getAccessToken(request: Request): string | undefined {
-    const token = request.cookies[ACCESS_TOKEN_NAME] || request.accessToken;
-    return token;
+    return request.cookies?.[ACCESS_TOKEN_NAME] ?? request.accessToken;
   }
 }
