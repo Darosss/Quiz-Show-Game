@@ -230,6 +230,7 @@ export class GamesSessionsService {
       await this.questionsService.getRandomQuestionByCategoryId(
         randomCategory._id,
       );
+    if (!randomQuestion) return data;
 
     const updatedGame = await this.gameService.update(gameId, {
       currentQuestionNumber: currentQuestionNumber + 1,
