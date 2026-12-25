@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
 import { useSocketEventsContext } from "@/socket/socket-events-context";
 import { useRoomLobbyContext } from "../lobby/room-lobby-context";
 import { useGameSessionContext } from "../game-session-context";
@@ -24,7 +24,7 @@ export const GamePlaying: FC = () => {
 
   const {
     currentGameSessionApi: {
-      api: { responseData, setResponseData },
+      api: { responseData, setResponseData, isPending, error },
       clearCache: clearGameSessionCache,
       fetchData: fetchCurrentGameSession,
     },
@@ -34,12 +34,36 @@ export const GamePlaying: FC = () => {
     currentRoomApi: { fetchData: fetchRoomLobbyData },
   } = useRoomLobbyContext();
 
+  const hasGameDataRef = useRef(Boolean(responseData.data));
+  const isRefreshingRef = useRef(false);
+
   useEffect(() => {
-    fetchCurrentGameSession();
+    hasGameDataRef.current = Boolean(responseData.data);
+  }, [responseData.data]);
+
+  const refreshGameSession = useCallback(() => {
+    if (isRefreshingRef.current) return;
+    isRefreshingRef.current = true;
+    void fetchCurrentGameSession().finally(() => {
+      isRefreshingRef.current = false;
+    });
   }, [fetchCurrentGameSession]);
+
+  const canUpdateGame = useCallback(() => {
+    if (!hasGameDataRef.current) {
+      refreshGameSession();
+      return false;
+    }
+    return true;
+  }, [refreshGameSession]);
+
+  useEffect(() => {
+    refreshGameSession();
+  }, [refreshGameSession]);
 
   useEffect(() => {
     userChoseAnswer.on(({ userAnswer }) => {
+      if (!canUpdateGame()) return;
       setResponseData((prevState) => {
         if (!prevState.data) return prevState;
         return {
@@ -57,10 +81,11 @@ export const GamePlaying: FC = () => {
     return () => {
       userChoseAnswer.off();
     };
-  }, [userChoseAnswer, setResponseData]);
+  }, [userChoseAnswer, setResponseData, canUpdateGame]);
 
   useEffect(() => {
     showNewQuestionInGame.on(({ data, questionData }) => {
+      if (!canUpdateGame()) return;
       setShowCorrect(false);
       setResponseData((prevState) => {
         if (!prevState.data) return prevState;
@@ -78,10 +103,11 @@ export const GamePlaying: FC = () => {
     return () => {
       showNewQuestionInGame.off();
     };
-  }, [showNewQuestionInGame, setResponseData]);
+  }, [showNewQuestionInGame, setResponseData, canUpdateGame]);
 
   useEffect(() => {
     showQuestionPossibleAnswers.on((data) => {
+      if (!canUpdateGame()) return;
       setShowCorrect(false);
       setResponseData((prevState) => {
         if (!prevState.data) return prevState;
@@ -91,10 +117,11 @@ export const GamePlaying: FC = () => {
     return () => {
       showQuestionPossibleAnswers.off();
     };
-  }, [showQuestionPossibleAnswers, setResponseData]);
+  }, [showQuestionPossibleAnswers, setResponseData, canUpdateGame]);
 
   useEffect(() => {
     showQuestionCorrectAnswersInGame.on((data) => {
+      if (!canUpdateGame()) return;
       setShowCorrect(true);
       setResponseData((prevState) => {
         if (!prevState.data) return prevState;
@@ -104,10 +131,11 @@ export const GamePlaying: FC = () => {
     return () => {
       showQuestionCorrectAnswersInGame.off();
     };
-  }, [showQuestionCorrectAnswersInGame, setResponseData]);
+  }, [showQuestionCorrectAnswersInGame, setResponseData, canUpdateGame]);
 
   useEffect(() => {
     endGame.on((data) => {
+      if (!canUpdateGame()) return;
       setResponseData((prevState) => {
         if (!prevState.data) return prevState;
         return { ...prevState, data: { ...prevState.data, ...data } };
@@ -116,10 +144,11 @@ export const GamePlaying: FC = () => {
     return () => {
       endGame.off();
     };
-  }, [endGame, setResponseData]);
+  }, [endGame, setResponseData, canUpdateGame]);
 
   useEffect(() => {
     updateGameStage.on((data) => {
+      if (!canUpdateGame()) return;
       setResponseData((prevState) => {
         if (!prevState.data) return prevState;
         return { ...prevState, data: { ...prevState.data, ...data } };
@@ -128,9 +157,28 @@ export const GamePlaying: FC = () => {
     return () => {
       updateGameStage.off();
     };
-  }, [updateGameStage, setResponseData]);
+  }, [updateGameStage, setResponseData, canUpdateGame]);
 
-  if (!responseData.data) return <>TODO: No data refresh pelase </>;
+  if (!responseData.data) {
+    return (
+      <div className={styles.gamePlayingWrapper}>
+        {isPending !== false ? (
+          <p>Loading game...</p>
+        ) : (
+          <>
+            <p>
+              {error
+                ? "Could not load the current game."
+                : "Game session not found."}
+            </p>
+            <Button onClick={refreshGameSession} defaultButtonType="info">
+              Retry
+            </Button>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.gamePlayingWrapper}>
