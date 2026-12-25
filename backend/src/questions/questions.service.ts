@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { QueryFilter, Model, ProjectionType } from 'mongoose';
+import { QueryFilter, Model, ProjectionType, Types } from 'mongoose';
 import { Question, QuestionAnswerType } from 'src/shared';
 import { CreateQuestionDtoService } from './dto/create-question.dto';
 import { UpdateQuestionServiceDto } from './dto/update-question.dto';
@@ -111,7 +111,9 @@ export class QuestionsService {
   async getRandomQuestionByCategoryId(
     categoryId: string,
   ): Promise<Question | undefined> {
-    const filter: QueryFilter<Question> = { 'category._id': categoryId };
+    const filter = {
+      category: new Types.ObjectId(categoryId),
+    } as unknown as QueryFilter<Question>;
     const count = await this.questionModel.countDocuments(filter);
     const randomSkip = Math.floor(Math.random() * count);
 
