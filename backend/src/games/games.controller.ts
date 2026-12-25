@@ -1,4 +1,5 @@
 import { Controller, Get, Request } from '@nestjs/common';
+import { Types } from 'mongoose';
 import { GameFilter, GamesService } from './games.service';
 import { UsersService } from 'src/users';
 import { AuthRequest, ControllerResponseReturn } from 'src/types';
@@ -29,7 +30,9 @@ export class GamesController {
         return { data: null, message: 'Game session not found' };
       }
 
-      const filter: GameFilter = { 'room._id': roomId };
+      const filter = {
+        room: new Types.ObjectId(roomId),
+      } as unknown as GameFilter;
       const game = await this.gamesService.findOne(filter);
 
       return {
